@@ -176,3 +176,8 @@ postgresql.conf
 # Kafka
 .kafka/
 kafka-logs/
+
+# Local database files
+*.sqlite
+*.sqlite3
+learnflow-app/frontend/db.sqlite
