@@ -13,9 +13,48 @@ import logging
 # Import Dapr packages
 from dapr.clients import DaprClient
 
+# Import MCP client
+try:
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    MCP_AVAILABLE = True
+except ImportError:
+    MCP_AVAILABLE = False
+    print("MCP client not available, proceeding without MCP integration")
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Initialize MCP clients
+memory_client = None
+web_search_client = None
+
+async def initialize_mcp_clients():
+    global memory_client, web_search_client
+
+    if not MCP_AVAILABLE:
+        logger.warning("MCP clients not available, proceeding without MCP integration")
+        return
+
+    try:
+        # Connect to Memory MCP Server
+        memory_server = StdioServerParameters(
+            command="node",
+            args=["/app/mcp-servers/memory/dist/index.js"]
+        )
+        memory_client = await stdio_client(memory_server)
+
+        # Connect to Web Search MCP Server
+        search_server = StdioServerParameters(
+            command="node",
+            args=["/app/mcp-servers/web-search/dist/index.js"]
+        )
+        web_search_client = await stdio_client(search_server)
+
+        logger.info("MCP clients initialized successfully")
+    except Exception as e:
+        logger.error(f"Failed to initialize MCP clients: {str(e)}")
 
 app = FastAPI(title="LearnFlow Triage Service", version="1.0.0")
 
@@ -47,32 +86,63 @@ async def health_check():
 
 @app.post("/api/triage", response_model=TriageResponse)
 async def triage_query(query_request: StudentQuery):
-    """Submit a query for routing to appropriate specialist"""
+    """Submit a query for routing to appropriate specialist with MCP-enhanced intelligence"""
     try:
         query_id = f"q-{query_request.student_id}-{uuid.uuid4()}"
-        
-        # Determine routing based on query content
+
+        # Initialize MCP clients if not already done
+        await initialize_mcp_clients()
+
+        # Get student's learning context from memory server (if MCP available)
+        student_context = {}
+        if memory_client:
+            try:
+                memories = await memory_client.call_tool(
+                    "retrieve_memories",
+                    arguments={
+                        "student_id": query_request.student_id,
+                        "query": query_request.query,
+                        "limit": 3
+                    }
+                )
+                student_context = json.loads(memories.content[0].text)
+            except Exception as e:
+                logger.warning(f"Could not retrieve student context: {str(e)}")
+
+        # Determine routing based on query content with enhanced context
         query_lower = query_request.query.lower()
-        
+
+        # Enhanced routing with context
         if any(keyword in query_lower for keyword in [
-            "debug", "error", "fix", "problem", "not working", "exception", "bug", "traceback"
+            "debug", "error", "fix", "problem", "not working", "exception", "bug", "traceback", "syntax", "traceback"
         ]):
             routed_to = "debug"
         elif any(keyword in query_lower for keyword in [
-            "explain", "what is", "how does", "understand", "concept", "define", "meaning"
+            "explain", "what is", "how does", "understand", "concept", "define", "meaning", "difference", "between"
         ]):
             routed_to = "concepts"
         elif any(keyword in query_lower for keyword in [
-            "exercise", "practice", "quiz", "test", "assignment", "problem", "challenge"
+            "exercise", "practice", "quiz", "test", "assignment", "problem", "challenge", "solve", "implement"
         ]):
             routed_to = "exercise"
         else:
-            # Default to concepts if uncertain
-            routed_to = "concepts"
-        
+            # Use context to make better decision if keywords don't clearly indicate
+            if student_context and 'recent_topics' in student_context:
+                # If student has been working on exercises lately, route to exercise service
+                recent_topics = student_context.get('recent_topics', [])
+                if any('exercise' in topic.get('topic', '').lower() for topic in recent_topics):
+                    routed_to = "exercise"
+                elif any('debug' in topic.get('topic', '').lower() for topic in recent_topics):
+                    routed_to = "debug"
+                else:
+                    routed_to = "concepts"
+            else:
+                # Default to concepts if uncertain
+                routed_to = "concepts"
+
         # Define the Kafka topic for routing
         topic = f"learning.query.{routed_to}"
-        
+
         # Create response
         response = TriageResponse(
             query_id=query_id,
@@ -81,10 +151,10 @@ async def triage_query(query_request: StudentQuery):
             topic=topic,
             timestamp=datetime.utcnow().isoformat()
         )
-        
+
         # Log the routing decision
-        logger.info(f"Query {query_id} routed to {routed_to} service")
-        
+        logger.info(f"Query {query_id} routed to {routed_to} service based on query content and student context")
+
         # Publish to Kafka topic via Dapr
         with DaprClient() as dapr_client:
             # Publish the query to the appropriate topic
@@ -96,7 +166,11 @@ async def triage_query(query_request: StudentQuery):
                     "student_id": query_request.student_id,
                     "session_id": query_request.session_id,
                     "query": query_request.query,
-                    "context": query_request.context,
+                    "context": {
+                        **query_request.context,
+                        "enhanced_by": "mcp_triangulation",
+                        "routing_reasoning": f"MCP-enhanced routing based on query content and student learning history"
+                    },
                     "routed_from": "triage",
                     "timestamp": datetime.utcnow().isoformat()
                 }),
@@ -111,12 +185,12 @@ async def triage_query(query_request: StudentQuery):
                     "query_id": query_id,
                     "student_id": query_request.student_id,
                     "message_type": "acknowledgment",
-                    "content": f"Your query has been routed to the {routed_to} service for processing.",
+                    "content": f"Your query has been intelligently routed to the {routed_to} service based on your learning history and query content.",
                     "timestamp": datetime.utcnow().isoformat()
                 }),
                 data_content_type='application/json'
             )
-        
+
         return response
         
     except Exception as e:

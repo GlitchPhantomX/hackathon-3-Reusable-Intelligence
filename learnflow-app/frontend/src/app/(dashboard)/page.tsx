@@ -1,9 +1,9 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ProgressOverview } from '@/components/dashboard/progress-overview'
-import { RecentActivity } from '@/components/dashboard/recent-activity'
-import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card'
+import { ProgressOverview } from '@/app/components/dashboard/progress-overview'
+import { RecentActivity } from '@/app/components/dashboard/recent-activity'
+import { Button } from '@/app/components/ui/button'
 import { MessageSquare, Code2, Trophy, BookOpen, Flame, Target, TrendingUp, Users } from 'lucide-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'

@@ -1,10 +1,10 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ProgressOverview } from '@/components/dashboard/progress-overview'
-import { RecentActivity } from '@/components/dashboard/recent-activity'
-import { LineChartComponent } from '@/components/charts/line-chart-component'
-import { BarChartComponent } from '@/components/charts/bar-chart-component'
+import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card'
+import { ProgressOverview } from '@/app/components/dashboard/progress-overview'
+import { RecentActivity } from '@/app/components/dashboard/recent-activity'
+import { LineChartComponent } from '@/app/components/charts/line-chart-component'
+import { BarChartComponent } from '@/app/components/charts/bar-chart-component'
 import { Flame, Trophy, TrendingUp, Target } from 'lucide-react'
 
 // Mock data for charts

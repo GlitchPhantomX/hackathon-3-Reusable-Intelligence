@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '@/services/api';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { useAuth } from '@/auth/AuthProvider';
 import { useRouter } from 'next/navigation';
 

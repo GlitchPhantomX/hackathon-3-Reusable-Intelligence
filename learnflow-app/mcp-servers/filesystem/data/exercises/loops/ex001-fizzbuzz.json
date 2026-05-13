@@ -1,0 +1,41 @@
+{
+  "id": "ex001-fizzbuzz",
+  "title": "FizzBuzz Challenge",
+  "topic": "loops",
+  "difficulty": "medium",
+  "description": "Write a program that prints numbers from 1 to 100. For multiples of 3, print 'Fizz'. For multiples of 5, print 'Buzz'. For multiples of both, print 'FizzBuzz'.",
+  "estimatedTime": 15,
+  "codeTemplate": "def solution(n):\n    # Write your code here\n    pass",
+  "testCases": [
+    {
+      "id": "test1",
+      "input": "3",
+      "expectedOutput": "Fizz",
+      "visible": true
+    },
+    {
+      "id": "test2",
+      "input": "5",
+      "expectedOutput": "Buzz",
+      "visible": true
+    },
+    {
+      "id": "test3",
+      "input": "15",
+      "expectedOutput": "FizzBuzz",
+      "visible": false
+    },
+    {
+      "id": "test4",
+      "input": "7",
+      "expectedOutput": "7",
+      "visible": false
+    }
+  ],
+  "hints": [
+    "Use the modulo operator (%) to check divisibility",
+    "Check for multiples of 15 first (divisible by both 3 and 5)",
+    "Use if-elif-else statements"
+  ],
+  "tags": ["loops", "conditionals", "modulo"]
+}

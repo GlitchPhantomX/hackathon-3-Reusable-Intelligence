@@ -1,6 +1,6 @@
 'use client'
 
-import { ExerciseList } from '@/components/exercises/exercise-list'
+import { ExerciseList } from '@/app/components/exercises/exercise-list'
 
 export default function ExercisesPage() {
   return (

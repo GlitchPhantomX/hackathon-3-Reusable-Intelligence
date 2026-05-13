@@ -1,6 +1,6 @@
 'use client'
 
-import { ChatInterface } from '@/components/chat/chat-interface'
+import { ChatInterface } from '@/app/components/chat/chat-interface'
 import { motion } from 'framer-motion'
 
 export default function ChatPage() {

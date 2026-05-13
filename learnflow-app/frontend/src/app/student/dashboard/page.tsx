@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import MonacoEditor from '@/components/editor/MonacoEditor';
+import MonacoEditor from '@/app/components/editor/MonacoEditor';
 import { api } from '@/services/api';
 import WebSocketService from '@/services/websocket';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { useAuth } from '@/auth/AuthProvider';
 import { useRouter } from 'next/navigation';
 

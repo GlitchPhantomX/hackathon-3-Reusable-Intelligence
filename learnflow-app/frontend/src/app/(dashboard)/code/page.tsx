@@ -1,6 +1,6 @@
 'use client'
 
-import { CodeEditor } from '@/components/code-editor/monaco-editor'
+import { CodeEditor } from '@/app/components/code-editor/monaco-editor'
 import { motion } from 'framer-motion'
 
 export default function CodePage() {

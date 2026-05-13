@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import MonacoEditor from '@/components/editor/MonacoEditor';
+import MonacoEditor from '@/app/components/editor/MonacoEditor';
 import axios from 'axios';
 
 const CodeEditorPage = () => {
